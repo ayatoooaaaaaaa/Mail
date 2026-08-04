@@ -3,7 +3,7 @@ import random
 import string
 import time
 import urllib.request
-import streamlit as st  # ← これを追加して上部に移動しました！
+import streamlit as st
 
 
 # ==========================================
@@ -138,24 +138,21 @@ class MailTm:
 # 3. Streamlit UI 処理
 # ==========================================
 st.set_page_config(
-    page_title="ぽっとめーる 💌", page_icon="💌", layout="centered"
+    page_title="仮メールアドレス", page_icon="✉️", layout="centered"
 )
 
-# 🌸 カスタムCSSでデザインをかわいく調整
+# 🌸 カスタムCSSでデザインを調整
 st.markdown(
     """
     <style>
-    /* 全体のフォントや背景の雰囲気を調整 */
     .stApp {
         background-color: #fdfbf7;
     }
-    /* メインタイトルの装飾 */
     h1 {
         color: #ff6b81 !important;
         font-family: 'Helvetica Neue', sans-serif;
         text-align: center;
     }
-    /* ボタンをピンク＆丸みのあるかわいらしいデザインに */
     .stButton>button {
         background-color: #ff85a2 !important;
         color: white !important;
@@ -169,7 +166,6 @@ st.markdown(
         background-color: #ff6b81 !important;
         transform: translateY(-2px);
     }
-    /* 成功メッセージ枠（発行されたアドレス部分） */
     .stAlert {
         border-radius: 15px !important;
         background-color: #ffeef2 !important;
@@ -182,8 +178,8 @@ st.markdown(
 )
 
 # タイトル表示
-st.title("💌 ぽっとめーる 🌸")
-st.caption("✨ すぐに使える、かんたん使い捨てメールサービス ✨")
+st.title("✉️ 仮メールアドレス 🌸")
+st.caption("✨ すぐに使える、使い捨てメール作成ツール ✨")
 
 # 状態保持
 if "client" not in st.session_state:
@@ -193,13 +189,13 @@ if "email" not in st.session_state:
 
 # サービス選択
 service_choice = st.selectbox(
-    "🎀 どちらのメールを使いますか？",
-    ["Mail.tm (おすすめ・爆速⚡)", "Guerrilla Mail (ゲリラメール)"],
+    "🎀 サーバの種類を選択してください",
+    ["Mail.tm (おすすめ・高速⚡)", "Guerrilla Mail (ゲリラメール)"],
 )
 
-st.write("")  # ちょっと間隔をあける
+st.write("")
 
-if st.button("✨ 新しいアドレスを発行する ✨", use_container_width=True):
+if st.button("✨ 新しい仮アドレスを発行 ✨", use_container_width=True):
     if "Mail.tm" in service_choice:
         st.session_state.client = MailTm()
     else:
@@ -212,7 +208,7 @@ if st.session_state.email:
     st.markdown(
         f"""
         <div style="background-color: #fff0f5; padding: 15px; border-radius: 12px; border: 2px dashed #ffb6c1; text-align: center; margin-top: 15px;">
-            <span style="font-size: 14px; color: #888;">あなたのメールアドレス</span><br>
+            <span style="font-size: 14px; color: #888;">発行された仮メールアドレス</span><br>
             <span style="font-size: 20px; font-weight: bold; color: #ff4757;">{st.session_state.email}</span>
         </div>
     """,
@@ -223,15 +219,15 @@ if st.session_state.email:
 
     col1, col2 = st.columns([3, 1])
     with col2:
-        if st.button("🔄 最新にする"):
+        if st.button("🔄 更新する"):
             st.rerun()
 
-    st.subheader("📥 受信ばこ")
+    st.subheader("📥 受信トレイ")
     client = st.session_state.client
     messages = client.get_messages()
 
     if not messages:
-        st.info("まだメールは届いていません💭 届くまで待ってみてね！")
+        st.info("まだメールは届いていません💭 届くまで少々お待ちください！")
     else:
         for msg in messages:
             if isinstance(client, GuerrillaMail):
@@ -247,7 +243,7 @@ if st.session_state.email:
                 else:
                     continue
 
-            with st.expander(f"✉️ {subject} （差出人: {sender}）"):
+            with st.expander(f"✉️ {subject} （送信者: {sender}）"):
                 st.text_area(
                     "本文",
                     value=body,
