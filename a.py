@@ -138,39 +138,50 @@ class MailTm:
 # 3. Streamlit UI 処理
 # ==========================================
 st.set_page_config(
-    page_title="仮メールアドレス", page_icon="✉️", layout="centered"
+    page_title="仮メールアドレス生成", layout="centered"
 )
 
-# 🌸 カスタムCSSでデザインを調整
+# モダン・シックなCSS装飾
 st.markdown(
     """
     <style>
+    /* 全体背景とフォント */
     .stApp {
-        background-color: #fdfbf7;
+        background-color: #f8f9fa;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+    /* メインタイトル */
     h1 {
-        color: #ff6b81 !important;
-        font-family: 'Helvetica Neue', sans-serif;
+        color: #1a1a1a !important;
+        font-weight: 700;
+        letter-spacing: -0.5px;
         text-align: center;
+        margin-bottom: 5px;
     }
+    /* サブテキスト */
+    .stCaption {
+        text-align: center;
+        color: #6c757d !important;
+        margin-bottom: 25px;
+    }
+    /* ボタンデザイン */
     .stButton>button {
-        background-color: #ff85a2 !important;
-        color: white !important;
-        border-radius: 20px !important;
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
         border: none !important;
-        font-weight: bold !important;
-        box-shadow: 0px 4px 10px rgba(255, 133, 162, 0.3);
-        transition: all 0.3s ease;
+        font-weight: 600 !important;
+        padding: 10px 20px !important;
+        transition: all 0.2s ease;
     }
     .stButton>button:hover {
-        background-color: #ff6b81 !important;
-        transform: translateY(-2px);
+        background-color: #334155 !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     }
-    .stAlert {
-        border-radius: 15px !important;
-        background-color: #ffeef2 !important;
-        color: #d63031 !important;
-        border: 1px solid #ffccd5 !important;
+    /* 選択ボックス等の調整 */
+    .stSelectbox label {
+        font-weight: 600;
+        color: #334155;
     }
     </style>
 """,
@@ -178,8 +189,8 @@ st.markdown(
 )
 
 # タイトル表示
-st.title("✉️ 仮メールアドレス 🌸")
-st.caption("✨ すぐに使える、使い捨てメール作成ツール ✨")
+st.title("仮メールアドレス生成")
+st.caption("一時的に利用可能なメールアドレスを即時に発行します")
 
 # 状態保持
 if "client" not in st.session_state:
@@ -189,13 +200,13 @@ if "email" not in st.session_state:
 
 # サービス選択
 service_choice = st.selectbox(
-    "🎀 サーバの種類を選択してください",
-    ["Mail.tm (おすすめ・高速⚡)", "Guerrilla Mail (ゲリラメール)"],
+    "サーバーの選択",
+    ["Mail.tm (推奨・高速)", "Guerrilla Mail"],
 )
 
 st.write("")
 
-if st.button("✨ 新しい仮アドレスを発行 ✨", use_container_width=True):
+if st.button("アドレスを発行する", use_container_width=True):
     if "Mail.tm" in service_choice:
         st.session_state.client = MailTm()
     else:
@@ -207,9 +218,9 @@ if st.button("✨ 新しい仮アドレスを発行 ✨", use_container_width=Tr
 if st.session_state.email:
     st.markdown(
         f"""
-        <div style="background-color: #fff0f5; padding: 15px; border-radius: 12px; border: 2px dashed #ffb6c1; text-align: center; margin-top: 15px;">
-            <span style="font-size: 14px; color: #888;">発行された仮メールアドレス</span><br>
-            <span style="font-size: 20px; font-weight: bold; color: #ff4757;">{st.session_state.email}</span>
+        <div style="background-color: #ffffff; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; text-align: center; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+            <div style="font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Issued Email Address</div>
+            <div style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 5px; font-family: monospace;">{st.session_state.email}</div>
         </div>
     """,
         unsafe_allow_html=True,
@@ -219,15 +230,15 @@ if st.session_state.email:
 
     col1, col2 = st.columns([3, 1])
     with col2:
-        if st.button("🔄 更新する"):
+        if st.button("更新"):
             st.rerun()
 
-    st.subheader("📥 受信トレイ")
+    st.subheader("受信トレイ")
     client = st.session_state.client
     messages = client.get_messages()
 
     if not messages:
-        st.info("まだメールは届いていません💭 届くまで少々お待ちください！")
+        st.info("新しいメッセージはありません。")
     else:
         for msg in messages:
             if isinstance(client, GuerrillaMail):
@@ -243,7 +254,7 @@ if st.session_state.email:
                 else:
                     continue
 
-            with st.expander(f"✉️ {subject} （送信者: {sender}）"):
+            with st.expander(f"{subject} — {sender}"):
                 st.text_area(
                     "本文",
                     value=body,
