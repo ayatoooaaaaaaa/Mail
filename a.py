@@ -135,62 +135,32 @@ class MailTm:
 
 
 # ==========================================
-# 3. Streamlit UI 処理
+# 3. Streamlit UI 処理 (サイドバー配置・絵文字なし)
 # ==========================================
-st.set_page_config(
-    page_title="仮メールアドレス生成", layout="centered"
-)
+st.set_page_config(page_title="仮メールアドレス生成", layout="wide")
 
-# モダン・シックなCSS装飾
+# CSSでシックな見た目に調整
 st.markdown(
     """
     <style>
-    /* 全体背景とフォント */
     .stApp {
         background-color: #f8f9fa;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    /* メインタイトル */
-    h1 {
-        color: #1a1a1a !important;
-        font-weight: 700;
-        letter-spacing: -0.5px;
-        text-align: center;
-        margin-bottom: 5px;
-    }
-    /* サブテキスト */
-    .stCaption {
-        text-align: center;
-        color: #6c757d !important;
-        margin-bottom: 25px;
-    }
-    /* ボタンデザイン */
     .stButton>button {
         background-color: #0f172a !important;
         color: #ffffff !important;
-        border-radius: 8px !important;
+        border-radius: 6px !important;
         border: none !important;
         font-weight: 600 !important;
-        padding: 10px 20px !important;
-        transition: all 0.2s ease;
     }
     .stButton>button:hover {
         background-color: #334155 !important;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-    /* 選択ボックス等の調整 */
-    .stSelectbox label {
-        font-weight: 600;
-        color: #334155;
     }
     </style>
 """,
     unsafe_allow_html=True,
 )
-
-# タイトル表示
-st.title("仮メールアドレス生成")
-st.caption("一時的に利用可能なメールアドレスを即時に発行します")
 
 # 状態保持
 if "client" not in st.session_state:
@@ -198,47 +168,54 @@ if "client" not in st.session_state:
 if "email" not in st.session_state:
     st.session_state.email = ""
 
-# サービス選択
-service_choice = st.selectbox(
-    "サーバーの選択",
-    ["Mail.tm (推奨・高速)", "Guerrilla Mail"],
-)
+# サイドバー処理
+with st.sidebar:
+    st.title("コントロール")
+    st.caption("設定と操作")
 
-st.write("")
+    service_choice = st.selectbox(
+        "サーバーを選択", ["Mail.tm (推奨・高速)", "Guerrilla Mail"]
+    )
 
-if st.button("アドレスを発行する", use_container_width=True):
-    if "Mail.tm" in service_choice:
-        st.session_state.client = MailTm()
-    else:
-        st.session_state.client = GuerrillaMail()
+    if st.button("仮アドレスを発行する", use_container_width=True):
+        if "Mail.tm" in service_choice:
+            st.session_state.client = MailTm()
+        else:
+            st.session_state.client = GuerrillaMail()
 
-    st.session_state.email = st.session_state.client.create_email()
+        st.session_state.email = st.session_state.client.create_email()
 
-# アドレス発行後の表示
-if st.session_state.email:
+    st.divider()
+
+    if st.session_state.email:
+        if st.button("受信トレイを更新", use_container_width=True):
+            st.rerun()
+
+# メインエリア処理
+st.title("仮メールアドレス")
+
+if not st.session_state.email:
+    st.info(
+        "左側のサイドバーから「仮アドレスを発行する」をクリックしてください。"
+    )
+else:
+    # 発行されたアドレスの表示カード
     st.markdown(
         f"""
-        <div style="background-color: #ffffff; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; text-align: center; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-            <div style="font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Issued Email Address</div>
-            <div style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 5px; font-family: monospace;">{st.session_state.email}</div>
+        <div style="background-color: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 25px;">
+            <div style="font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase;">発行済みのメールアドレス</div>
+            <div style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 4px; font-family: monospace;">{st.session_state.email}</div>
         </div>
     """,
         unsafe_allow_html=True,
     )
-
-    st.write("")
-
-    col1, col2 = st.columns([3, 1])
-    with col2:
-        if st.button("更新"):
-            st.rerun()
 
     st.subheader("受信トレイ")
     client = st.session_state.client
     messages = client.get_messages()
 
     if not messages:
-        st.info("新しいメッセージはありません。")
+        st.write("受信したメッセージはありません。")
     else:
         for msg in messages:
             if isinstance(client, GuerrillaMail):
@@ -258,6 +235,6 @@ if st.session_state.email:
                 st.text_area(
                     "本文",
                     value=body,
-                    height=150,
+                    height=200,
                     key=f"msg_{msg.get('id', random.randint(0, 10000))}",
                 )
